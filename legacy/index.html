@@ -5,6 +5,96 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Expense Manager</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    :root {
+      --bg-beige: #f7f3eb;
+      --card-bg: #fffdf9;
+      --header-bg: #ede6d6;
+      --accent-sand: #e6dcc8;
+      --accent-latte: #dfd3be;
+      --accent-taupe: #d5c7b2;
+      --primary-btn: #c8b293;
+      --primary-hover: #b59d7c;
+      --text-main: #433a31;
+      --text-muted: #827568;
+      --border-soft: #e4dccd;
+    }
+
+    body {
+      background-color: var(--bg-beige) !important;
+      color: var(--text-main) !important;
+    }
+
+    .topbar {
+      background-color: var(--header-bg) !important;
+      border-bottom: 1px solid var(--border-soft) !important;
+    }
+
+    .tag {
+      background-color: var(--accent-taupe) !important;
+      color: var(--text-main) !important;
+    }
+
+    .card {
+      background-color: var(--card-bg) !important;
+      border: 1px solid var(--border-soft) !important;
+      box-shadow: 0 4px 12px rgba(67, 58, 49, 0.05) !important;
+    }
+
+    /* Warm Beige & Cream Tints for Stat Cards */
+    .stats .stat:nth-child(1) { background-color: #f3ece0 !important; }
+    .stats .stat:nth-child(2) { background-color: #ede4d3 !important; }
+    .stats .stat:nth-child(3) { background-color: #e8decb !important; }
+    .stats .stat:nth-child(4) { background-color: #f5efe4 !important; }
+
+    .btn {
+      background-color: var(--primary-btn) !important;
+      color: #2f2822 !important;
+      font-weight: 600;
+      border: 1px solid #b8a182 !important;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover) !important;
+    }
+
+    .bar {
+      background-color: #efe9dd !important;
+    }
+
+    .bar-fill {
+      background: linear-gradient(90deg, #c8b293, #a89070) !important;
+    }
+
+    .pill {
+      background-color: var(--accent-sand) !important;
+      color: var(--text-main) !important;
+    }
+
+    .flash.success {
+      background-color: #e6ead8 !important;
+      color: #3d4a2d !important;
+    }
+
+    .flash.error, .flash.danger {
+      background-color: #f2dcd8 !important;
+      color: #6e352c !important;
+    }
+
+    input, select {
+      background-color: #fcfaf5 !important;
+      border: 1px solid var(--border-soft) !important;
+      color: var(--text-main) !important;
+    }
+
+    .icon-btn {
+      color: #9e7b66 !important;
+    }
+
+    .footer {
+      color: var(--text-muted) !important;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
