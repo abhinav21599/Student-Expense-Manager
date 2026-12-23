@@ -159,6 +159,49 @@ def toggle_pin(expense_id):
 def clear_all_expenses():
     """Delete all expenses and return the number of rows removed."""
     return get_db().execute("DELETE FROM expenses")
+
+
+def seed_mock_data():
+    """Insert realistic multi-month student mock expenses and return the count added."""
+    today = date.today()
+
+    def ago(days):
+        return (today - timedelta(days=days)).isoformat()
+
+    mock_rows = [
+        {"title": "Canteen Lunch", "amount": 70.00, "category": "Food", "spent_on": ago(0), "note": "Thali & curd", "payment_method": "UPI", "is_pinned": 0},
+        {"title": "Chai & Samosa", "amount": 30.00, "category": "Food", "spent_on": ago(0), "note": "Evening break", "payment_method": "Cash", "is_pinned": 0},
+        {"title": "Bus Fare", "amount": 40.00, "category": "Transport", "spent_on": ago(1), "note": "College commute", "payment_method": "UPI", "is_pinned": 0},
+        {"title": "Photocopy & Notes", "amount": 65.00, "category": "Books & Supplies", "spent_on": ago(2), "note": "Unit 3 printouts", "payment_method": "Cash", "is_pinned": 0},
+        {"title": "Maggi & Coffee", "amount": 55.00, "category": "Food", "spent_on": ago(3), "note": "Late night study", "payment_method": "UPI", "is_pinned": 0},
+        {"title": "Medical Store", "amount": 120.00, "category": "Health", "spent_on": ago(4), "note": "Tablets & balm", "payment_method": "UPI", "is_pinned": 0},
+        {"title": "Movie Ticket", "amount": 180.00, "category": "Entertainment", "spent_on": ago(5), "note": "Weekend matinee", "payment_method": "UPI", "is_pinned": 0},
+        {"title": "Laundry & Ironing", "amount": 90.00, "category": "Other", "spent_on": ago(6), "note": "Weekly clothes", "payment_method": "Cash", "is_pinned": 0},
+        {"title": "Notebooks & Pens", "amount": 160.00, "category": "Books & Supplies", "spent_on": ago(9), "note": "Stationery shop", "payment_method": "Cash", "is_pinned": 0},
+        {"title": "Auto Rickshaw", "amount": 60.00, "category": "Transport", "spent_on": ago(14), "note": "Shared auto", "payment_method": "Cash", "is_pinned": 0},
+        {"title": "Mobile Recharge", "amount": 249.00, "category": "Rent & Utilities", "spent_on": ago(21), "note": "28-day data pack", "payment_method": "UPI", "is_pinned": 1},
+        {"title": "Room Electricity Share", "amount": 450.00, "category": "Rent & Utilities", "spent_on": ago(33), "note": "Split with roommate", "payment_method": "NetBanking", "is_pinned": 1},
+        {"title": "Haircut", "amount": 100.00, "category": "Other", "spent_on": ago(38), "note": "Local salon", "payment_method": "Cash", "is_pinned": 0},
+        {"title": "Pizza Split", "amount": 190.00, "category": "Food", "spent_on": ago(46), "note": "Split 4 ways", "payment_method": "UPI", "is_pinned": 0},
+        {"title": "Monthly Bus Pass", "amount": 350.00, "category": "Transport", "spent_on": ago(64), "note": "Student pass renewal", "payment_method": "Card", "is_pinned": 1},
+    ]
+
+    db = get_db()
+    for row in mock_rows:
+        db.execute(
+            "INSERT INTO expenses (title, amount, category, spent_on, note, payment_method, is_pinned) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                row["title"],
+                row["amount"],
+                row["category"],
+                row["spent_on"],
+                row["note"],
+                row["payment_method"],
+                row["is_pinned"],
+            ),
+        )
+    return len(mock_rows)
 def delete_expense(expense_id):
     """Delete an expense by ID and return True if a row was removed."""
     return get_db().execute("DELETE FROM expenses WHERE id = ?", (expense_id,)) > 0

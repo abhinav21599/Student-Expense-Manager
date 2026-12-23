@@ -307,6 +307,15 @@ class ExpenseAppTests(unittest.TestCase):
             items = models.list_expenses(date_from="2026-02-01", date_to="2026-02-28")
         self.assertEqual([e["title"] for e in items], ["Feb"])
 
+    def test_seed_demo_populates_mock_data(self):
+        resp = self.client.post("/seed-demo", follow_redirects=True)
+        self.assertIn(b"Loaded 15 mock expenses.", resp.data)
+        items = self.client.get("/api/expenses").get_json()
+        self.assertEqual(len(items), 15)
+        summary = self.client.get("/api/summary").get_json()
+        self.assertGreater(summary["total"], 0)
+        self.assertGreaterEqual(len(summary["monthly_trend"]), 2)
+
 
     def test_api_expenses_date_range(self):
         self.add(title="Early", spent_on="2026-01-05")

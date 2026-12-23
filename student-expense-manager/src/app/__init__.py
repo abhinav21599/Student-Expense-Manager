@@ -157,6 +157,12 @@ def create_app(config=None):
         flash(f"Cleared {removed} expense(s)." if removed else "Nothing to clear.", "success" if removed else "error")
         return redirect(url_for("index", page="expenses"))
 
+    @app.route("/seed-demo", methods=["POST"])
+    def seed_demo():
+        added = models.seed_mock_data()
+        flash(f"Loaded {added} mock expenses.", "success")
+        return redirect(url_for("index", page="expenses"))
+
     @app.route("/api/expenses", methods=["GET", "POST"])
     def api_expenses():
         if request.method == "POST":

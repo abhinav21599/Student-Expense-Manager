@@ -1,5 +1,13 @@
 <div id="coach" data-day="{{ today }}" data-spent="{{ summary.this_month }}" data-rent="{{ summary.housing_paid }}">
-  <div class="welcome"><h2>{{ pages[page] }}</h2><span>{{ month_label }}</span></div>
+  <div class="welcome">
+    <h2>{{ pages[page] }}</h2>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span>{{ month_label }}</span>
+      <form method="post" action="{{ url_for('seed_demo') }}" style="display:inline">
+        <button type="submit" class="btn-secondary" title="Insert 15 realistic mock student expenses">✨ Load Mock Data</button>
+      </form>
+    </div>
+  </div>
   <div class="journey" {% if page != "home" %}hidden{% endif %}>
     <section class="intro">
       <img src="{{ url_for('static', filename='mentors.png') }}" alt="Two student mentors reviewing a phone together">
