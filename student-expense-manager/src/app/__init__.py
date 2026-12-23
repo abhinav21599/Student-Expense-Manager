@@ -20,8 +20,14 @@ def create_app(config=None):
 
     db.init_app(app)
 
-    @app.route("/")
-    def index():
+    pages = {"home": "Dashboard", "expenses": "Expenses", "analytics": "Analytics",
+             "goals": "Goals & bills", "quests": "Quests"}
+
+    @app.route("/", defaults={"page": "home"})
+    @app.route("/<any(expenses,analytics,goals,quests):page>")
+    def index(page):
+        if page == "home" and request.args.keys() & {"search", "category", "payment_method", "date_from", "date_to", "pinned"}:
+            page = "expenses"
         selected = request.args.get("category", "")
         search = request.args.get("search", "").strip()
         date_from = request.args.get("date_from", "").strip()
@@ -29,7 +35,7 @@ def create_app(config=None):
         selected_payment = request.args.get("payment_method", "").strip()
         pinned_only = request.args.get("pinned") == "1"
         return render_template(
-            "index.html",
+            "index.html", page=page, pages=pages,
             expenses=models.list_expenses(
                 selected or None,
                 search or None,
@@ -37,7 +43,7 @@ def create_app(config=None):
                 date_to or None,
                 selected_payment or None,
                 pinned_only,
-            ),
+            ) if page == "expenses" else [],
             summary=models.get_summary(),
             categories=models.CATEGORIES,
             payment_methods=models.PAYMENT_METHODS,
@@ -60,7 +66,7 @@ def create_app(config=None):
         else:
             models.add_expense(data)
             flash("Expense added.", "success")
-        return redirect(url_for("index"))
+        return redirect(url_for("index", page="expenses") if request.form.get("return_page") == "expenses" else url_for("index"))
 
     @app.route("/edit/<int:expense_id>", methods=["POST"])
     def edit(expense_id):
@@ -72,7 +78,7 @@ def create_app(config=None):
             flash("Expense updated.", "success")
         else:
             flash("Expense not found.", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("index", page="expenses"))
 
     @app.route("/delete/<int:expense_id>", methods=["POST"])
     def delete(expense_id):
@@ -80,7 +86,7 @@ def create_app(config=None):
             flash("Expense deleted.", "success")
         else:
             flash("Expense not found.", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("index", page="expenses"))
 
     @app.route("/delete-bulk", methods=["POST"])
     def delete_bulk():
@@ -90,19 +96,19 @@ def create_app(config=None):
             flash(f"Deleted {removed} expense(s).", "success")
         else:
             flash("No expenses selected.", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("index", page="expenses"))
 
     @app.route("/import", methods=["POST"])
     def import_csv():
         uploaded = request.files.get("file")
         if not uploaded or not uploaded.filename:
             flash("Please choose a CSV file to import.", "error")
-            return redirect(url_for("index"))
+            return redirect(url_for("index", page="expenses"))
         try:
             text = uploaded.read().decode("utf-8-sig")
         except UnicodeDecodeError:
             flash("CSV file must be UTF-8 encoded.", "error")
-            return redirect(url_for("index"))
+            return redirect(url_for("index", page="expenses"))
 
         reader = csv.DictReader(io.StringIO(text))
         added = 0
@@ -134,7 +140,7 @@ def create_app(config=None):
             flash(msg, "success")
         else:
             flash("No valid expenses found in CSV.", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("index", page="expenses"))
 
     @app.route("/toggle-pin/<int:expense_id>", methods=["POST"])
     def toggle_pin(expense_id):
@@ -143,13 +149,13 @@ def create_app(config=None):
             flash("Expense not found.", "error")
         else:
             flash("Expense pinned." if state else "Expense unpinned.", "success")
-        return redirect(url_for("index"))
+        return redirect(url_for("index", page="expenses"))
 
     @app.route("/clear-all", methods=["POST"])
     def clear_all():
         removed = models.clear_all_expenses()
         flash(f"Cleared {removed} expense(s)." if removed else "Nothing to clear.", "success" if removed else "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("index", page="expenses"))
 
     @app.route("/api/expenses", methods=["GET", "POST"])
     def api_expenses():

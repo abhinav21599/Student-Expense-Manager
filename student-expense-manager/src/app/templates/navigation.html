@@ -1,0 +1,17 @@
+<aside class="rail">
+  <nav aria-label="Main navigation">
+    {% for key,label in pages.items() %}
+      <a href="{{ url_for('index') if key == 'home' else url_for('index',page=key) }}" {% if page == key %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ ['M3 10L12 3L21 10V21H14V14H10V21H3Z','M4 5H20V21L16 18L12 21L8 18L4 21ZM8 10H16M8 14H13','M3 3V21H21M8 16V11M13 16V5M18 16V8','M12 3A9 9 0 1 0 21 12M12 8A4 4 0 1 0 16 12M12 12L21 3M17 3V7H21','M6 3H18V10A6 6 0 0 1 6 10ZM6 6H2Q2 12 7 12M18 6H22Q22 12 17 12M12 16V21M7 21H17'][loop.index0] }}"/></svg>
+        {{label}}
+      </a>
+    {% endfor %}
+  </nav>
+  <section class="week card">
+    <small>Last 7 days</small>
+    <strong>₹{{ "{:,.2f}".format(summary.daily_trend|sum(attribute='total')) }}</strong>
+    <div>{% for d in summary.daily_trend %}<span title="{{d.date}} · ₹{{d.total}}"><i style="height:{{ 3 + d.percent * 0.52 }}px"></i>{{d.label[0]}}</span>{% endfor %}</div>
+    <a href="/analytics">Explore trends →</a>
+  </section>
+  <button class="btn-secondary rail-plan">Monthly budget</button>
+</aside>

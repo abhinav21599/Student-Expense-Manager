@@ -1,0 +1,44 @@
+      <section class="card">
+        <div class="card-head">
+          <h2>Spending by category</h2>
+          {% if summary.by_category %}
+            <span class="card-hint tabular">{{ summary.by_category|length }} active</span>
+          {% endif %}
+        </div>
+        {% if summary.by_category %}
+          <div class="analytics-wrap">
+            <div class="donut-wrap" aria-label="Category spending distribution">
+              <svg id="category-donut" viewBox="0 0 160 160" class="donut-svg" role="img" aria-label="Spending by category donut chart">
+                <circle class="donut-track" cx="80" cy="80" r="58" fill="none" stroke-width="20"></circle>
+              </svg>
+              <div class="donut-center">
+                <span class="donut-label">Total</span>
+                <strong class="donut-value tabular">₹{{ '%.0f'|format(summary.total) }}</strong>
+              </div>
+            </div>
+            <div class="bars">
+              {% for row in summary.by_category %}
+                {% set cat_slug = row.category|lower|replace(' & ', '-')|replace(' ', '-') %}
+                <div class="bar-row" data-cat-slug="{{ cat_slug }}" data-cat-name="{{ row.category }}" data-cat-pct="{{ row.percent }}" data-cat-total="{{ '%.2f'|format(row.total) }}">
+                  <div class="bar-label">
+                    <a href="{{ url_for('index', page='expenses', category=row.category) }}" class="cat-dot-wrap cat-filter-link" title="Filter by {{ row.category }}">
+                      <span class="cat-dot cat-{{ cat_slug }}" aria-hidden="true"></span>
+                      {{ row.category }}
+                    </a>
+                    <span class="tabular">₹{{ '%.2f'|format(row.total) }} <small class="bar-pct">({{ row.percent }}%)</small></span>
+                  </div>
+                  <div class="bar" role="progressbar" aria-valuenow="{{ row.percent }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="bar-fill cat-{{ cat_slug }}" style="width: {{ row.percent }}%"></div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">📊</div>
+            <p class="empty-title">No spending data yet</p>
+            <p class="muted">Add your first expense to see your category breakdown.</p>
+          </div>
+        {% endif %}
+      </section>

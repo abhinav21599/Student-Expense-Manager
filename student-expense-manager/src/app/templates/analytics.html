@@ -1,0 +1,109 @@
+    <div data-section="analytics">
+    <section class="stats" aria-label="Summary metrics">
+      <div class="card stat stat-total">
+        <div class="stat-head">
+          <span>All-time spending</span>
+          <span class="stat-badge" aria-hidden="true">₹</span>
+        </div>
+        <strong class="tabular">₹{{ '%.2f'|format(summary.total) }}</strong>
+      </div>
+      <div class="card stat stat-month">
+        <div class="stat-head">
+          <span>Today</span>
+          <span class="stat-badge" aria-hidden="true">📅</span>
+        </div>
+        <strong class="tabular">₹{{ '%.2f'|format(summary.today_total) }}</strong>
+      </div>
+      <div class="card stat stat-count">
+        <div class="stat-head">
+          <span>Expenses logged</span>
+          <span class="stat-badge" aria-hidden="true">#</span>
+        </div>
+        <strong class="tabular">{{ summary.count }}</strong>
+      </div>
+      <div class="card stat stat-top">
+        <div class="stat-head">
+          <span>Top category</span>
+          <span class="stat-badge" aria-hidden="true">★</span>
+        </div>
+        <strong>{{ summary.top_category }}</strong>
+      </div>
+    </section>
+
+    {% if summary.count %}
+    <div class="insights-strip tabular" aria-label="Spending insights">
+      <span>Average expense: <strong>₹{{ '%.2f'|format(summary.average) }}</strong></span>
+      <span class="dot-sep" aria-hidden="true">·</span>
+      <span>Highest single expense: <strong>₹{{ '%.2f'|format(summary.highest) }}</strong></span>
+      <span class="dot-sep" aria-hidden="true">·</span>
+      <span>Active categories: <strong>{{ summary.by_category|length }}</strong></span>
+    </div>
+    {% endif %}
+
+    </div>
+    {% if summary.monthly_trend or summary.daily_trend %}
+    <div class="grid" data-section="analytics">
+      {% if summary.daily_trend %}
+      <section class="card">
+        <div class="card-head">
+          <h2>7-Day Daily Spend</h2>
+          <span class="card-hint">Last 7 days</span>
+        </div>
+        <div class="trend-chart" role="list" aria-label="7-day daily spending">
+          {% for d in summary.daily_trend %}
+            <div class="trend-col" role="listitem">
+              <span class="trend-amt tabular">₹{{ '%.0f'|format(d.total) }}</span>
+              <div class="trend-track">
+                <div class="trend-bar trend-bar-daily" style="height: {{ [d.percent, 6]|max if d.total > 0 else 4 }}%" title="{{ d.date }}: ₹{{ '%.2f'|format(d.total) }}"></div>
+              </div>
+              <span class="trend-month tabular">{{ d.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if summary.monthly_trend %}
+      <section class="card">
+        <div class="card-head">
+          <h2>Monthly Spending Trend</h2>
+          <span class="card-hint">Last {{ summary.monthly_trend|length }} month(s)</span>
+        </div>
+        <div class="trend-chart" role="list" aria-label="Monthly spending trend">
+          {% for m in summary.monthly_trend %}
+            <div class="trend-col" role="listitem">
+              <span class="trend-amt tabular">₹{{ '%.0f'|format(m.total) }}</span>
+              <div class="trend-track">
+                <div class="trend-bar" style="height: {{ [m.percent, 6]|max }}%" title="{{ m.month }}: ₹{{ '%.2f'|format(m.total) }}"></div>
+              </div>
+              <span class="trend-month tabular">{{ m.month }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if summary.by_payment %}
+    <section class="card" data-section="analytics">
+      <div class="card-head">
+        <h2>💳 Payment Methods</h2>
+        <span class="card-hint">Breakdown by method</span>
+      </div>
+      <div class="payment-grid">
+        {% for p in summary.by_payment %}
+          <a href="{{ url_for('index', page='expenses', payment_method=p.method) }}" class="payment-tile">
+            <span class="payment-name">{{ p.method }}</span>
+            <strong class="tabular">₹{{ '%.2f'|format(p.total) }}</strong>
+            <small class="muted tabular">{{ p.count }} txns</small>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+<section class="card">
+  <h2>Weekly check</h2>
+  <p>In the last seven days you logged ₹{{ "%.2f"|format(summary.daily_trend|sum(attribute='total')) }}. Which cost could you plan for next week?</p>
+  <button id="weekly-review" class="btn-secondary">I’ve reviewed my week</button>
+</section>

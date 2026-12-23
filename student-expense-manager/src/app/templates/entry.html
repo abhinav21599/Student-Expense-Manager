@@ -1,0 +1,51 @@
+      <section class="card">
+        <div class="card-head">
+          <h2>Add expense</h2>
+          <button type="button" id="save-template-btn" class="link-btn" title="Save current form as a quick template">+ Save template</button>
+        </div>
+        <div class="template-bar" id="template-bar" aria-label="Quick expense templates">
+          <span class="quick-label">Templates:</span>
+          <button type="button" class="chip chip-tpl" data-title="Hostel Rent" data-amount="5000" data-category="Rent & Utilities" data-note="Monthly room rent">🏠 Rent</button>
+          <button type="button" class="chip chip-tpl" data-title="Mess Bill" data-amount="2500" data-category="Food" data-note="Monthly mess">🍽️ Mess</button>
+          <button type="button" class="chip chip-tpl" data-title="Bus Pass" data-amount="300" data-category="Transport" data-note="Campus commute">🚌 Bus Pass</button>
+          <button type="button" class="chip chip-tpl" data-title="Mobile Recharge" data-amount="299" data-category="Other" data-note="Data &amp; calls">📱 Recharge</button>
+        </div>
+        <form method="post" action="{{ url_for('add') }}" class="form" id="add-expense-form">
+          <input type="hidden" name="return_page" value="{{ page }}">
+          <label>Title *
+            <input type="text" name="title" maxlength="100" placeholder="e.g. Canteen lunch" required>
+          </label>
+          <div class="row">
+            <label>Amount (₹) *
+              <input type="number" id="amount-input" name="amount" step="0.01" min="0.01" placeholder="0.00" required>
+            </label>
+            <label>Date
+              <input type="date" name="spent_on" value="{{ today }}">
+            </label>
+          </div>
+          <div class="quick-amounts" aria-label="Quick amount presets">
+            <span class="quick-label">Quick add:</span>
+            <button type="button" class="chip" data-add="50">+₹50</button>
+            <button type="button" class="chip" data-add="100">+₹100</button>
+            <button type="button" class="chip" data-add="250">+₹250</button>
+            <button type="button" class="chip" data-add="500">+₹500</button>
+          </div>
+          <div class="row">
+            <label>Category *
+              <select name="category" required>
+                {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Payment method
+              <select name="payment_method">
+                {% for pm in payment_methods %}<option value="{{ pm }}">{{ pm }}</option>{% endfor %}
+              </select>
+            </label>
+          </div>
+          <label>Note (optional)
+            <input type="text" name="note" maxlength="200" placeholder="Anything to remember">
+          </label>
+          <output id="impact" aria-live="polite" hidden></output>
+          <button type="submit" class="btn">Add expense</button>
+        </form>
+      </section>

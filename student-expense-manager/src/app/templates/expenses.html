@@ -1,0 +1,148 @@
+    <section class="card" data-section="ledger">
+      <div class="list-head">
+        <div class="list-title-wrap">
+          <h2>Expenses</h2>
+          {% if expenses %}
+            {% set filtered_sum = expenses|sum(attribute='amount') %}
+            <span class="count-pill tabular">{{ expenses|length }} shown</span>
+            <span class="count-pill count-pill-primary tabular" id="filtered-total">Total ₹{{ '%.2f'|format(filtered_sum) }}</span>
+          {% endif %}
+        </div>
+        <div class="list-controls">
+          <form method="get" action="{{ url_for('index', page='expenses') }}" class="filter" id="filter-form">
+            <input type="search" id="live-search" name="search" value="{{ search }}" placeholder="Search title or note... (/)" aria-label="Search expenses">
+            <select name="category" onchange="this.form.submit()" aria-label="Filter by category">
+              <option value="">All categories</option>
+              {% for c in categories %}
+                <option value="{{ c }}" {% if c == selected %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+            <select name="payment_method" onchange="this.form.submit()" aria-label="Filter by payment method">
+              <option value="">All payments</option>
+              {% for pm in payment_methods %}
+                <option value="{{ pm }}" {% if pm == selected_payment %}selected{% endif %}>{{ pm }}</option>
+              {% endfor %}
+            </select>
+            <input type="date" name="date_from" value="{{ date_from }}" aria-label="From date" title="From date">
+            <input type="date" name="date_to" value="{{ date_to }}" aria-label="To date" title="To date">
+            <button type="submit" class="btn-secondary">Filter</button>
+            {% if selected or search or date_from or date_to or selected_payment or pinned_only %}
+              <a href="{{ url_for('index', page='expenses') }}" class="clear-link">Clear</a>
+            {% endif %}
+          </form>
+          <a href="{{ url_for('index', page='expenses', pinned='0' if pinned_only else '1') }}" class="btn-secondary {% if pinned_only %}btn-active{% endif %}" title="Show starred expenses only">★ Starred</a>
+          <div class="date-presets" aria-label="Quick date filters">
+            <button type="button" class="chip chip-date" data-preset="today">Today</button>
+            <button type="button" class="chip chip-date" data-preset="week">Last 7 days</button>
+            <button type="button" class="chip chip-date" data-preset="month">This month</button>
+            <button type="button" class="chip chip-date" data-preset="previous">Last month</button>
+          </div>
+          <button type="button" id="open-import-btn" class="btn-secondary" title="Import expenses from CSV">Import CSV</button>
+          {% if expenses %}
+            <button type="button" id="export-csv" class="btn-secondary" title="Download visible expenses as CSV">Export CSV</button>
+            <button type="button" id="export-json" class="btn-secondary" title="Download visible expenses as JSON">Export JSON</button>
+            <form method="post" action="{{ url_for('clear_all') }}" onsubmit="return confirm('Delete ALL expenses? This cannot be undone.');" style="display:inline">
+              <button type="submit" class="btn-secondary btn-danger-outline" title="Delete all expenses">Clear All</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if expenses %}
+      <div class="cat-pills-bar" aria-label="Quick category filter">
+        <a href="{{ url_for('index', page='expenses') }}" class="cat-filter-pill {% if not selected %}active{% endif %}">All</a>
+        {% set cat_icons = {'Food': '🍔', 'Transport': '🚌', 'Books & Supplies': '📚', 'Rent & Utilities': '🏠', 'Entertainment': '🎬', 'Health': '💊', 'Other': '📦'} %}
+        {% for c in categories %}
+          <a href="{{ url_for('index', page='expenses', category=c) }}" class="cat-filter-pill {% if c == selected %}active{% endif %}">
+            <span>{{ cat_icons.get(c, '•') }}</span> {{ c }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('delete_bulk') }}" id="bulk-delete-form" class="bulk-bar" hidden>
+        <span id="bulk-count" class="tabular">0 selected</span>
+        <div class="bulk-actions">
+          <button type="button" id="bulk-clear" class="btn-secondary">Clear selection</button>
+          <button type="submit" class="btn-danger">Delete selected</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table id="expenses-table">
+          <thead>
+            <tr>
+              <th class="check-col"><input type="checkbox" id="select-all" aria-label="Select all visible expenses"></th>
+              <th><button type="button" class="sort-btn" data-sort="date">Date <span aria-hidden="true">↕</span></button></th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Method</th>
+              <th class="num"><button type="button" class="sort-btn sort-num" data-sort="amount">Amount <span aria-hidden="true">↕</span></button></th>
+              <th class="actions-col"></th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for e in expenses %}
+            {% set cat_slug = e.category|lower|replace(' & ', '-')|replace(' ', '-') %}
+            <tr class="{% if e.is_pinned %}row-pinned{% endif %}" data-id="{{ e.id }}" data-date="{{ e.spent_on }}" data-amount="{{ e.amount }}" data-title="{{ e.title|e }}" data-category="{{ e.category|e }}" data-payment="{{ (e.payment_method or 'UPI')|e }}" data-note="{{ (e.note or '')|e }}">
+              <td class="check-col"><input type="checkbox" class="row-check" name="expense_ids" value="{{ e.id }}" form="bulk-delete-form" aria-label="Select {{ e.title }}"></td>
+              <td class="tabular date-cell">{{ e.spent_on }}</td>
+              <td class="title-cell">
+                <span class="expense-title">{{ e.title }}</span>
+                {% if e.note %}<small>{{ e.note }}</small>{% endif %}
+              </td>
+              <td><a href="{{ url_for('index', page='expenses', category=e.category) }}" class="pill cat-{{ cat_slug }} pill-link" title="Filter by {{ e.category }}">{{ e.category }}</a></td>
+              <td><span class="method-badge">{{ e.payment_method or 'UPI' }}</span></td>
+              <td class="num tabular amount-cell">₹{{ '%.2f'|format(e.amount) }}</td>
+              <td class="actions-col">
+                <div class="row-actions">
+                  <form method="post" action="{{ url_for('toggle_pin', expense_id=e.id) }}" style="display:inline">
+                    <button type="submit" class="icon-btn pin-btn {% if e.is_pinned %}pinned{% endif %}" title="{{ 'Unstar' if e.is_pinned else 'Star' }} {{ e.title }}" aria-label="{{ 'Unstar' if e.is_pinned else 'Star' }} {{ e.title }}">★</button>
+                  </form>
+                  <button
+                    type="button"
+                    class="icon-btn dup-btn"
+                    title="Duplicate {{ e.title }}"
+                    aria-label="Duplicate {{ e.title }}"
+                    data-title="{{ e.title|e }}"
+                    data-amount="{{ '%.2f'|format(e.amount) }}"
+                    data-category="{{ e.category|e }}"
+                    data-payment="{{ (e.payment_method or 'UPI')|e }}"
+                    data-note="{{ (e.note or '')|e }}"
+                  >⧉</button>
+                  <button
+                    type="button"
+                    class="icon-btn edit-btn"
+                    title="Edit {{ e.title }}"
+                    aria-label="Edit {{ e.title }}"
+                    data-edit-url="{{ url_for('edit', expense_id=e.id) }}"
+                    data-title="{{ e.title|e }}"
+                    data-amount="{{ '%.2f'|format(e.amount) }}"
+                    data-spent-on="{{ e.spent_on }}"
+                    data-category="{{ e.category|e }}"
+                    data-payment="{{ (e.payment_method or 'UPI')|e }}"
+                    data-note="{{ (e.note or '')|e }}"
+                  >✎</button>
+                  <form method="post" action="{{ url_for('delete', expense_id=e.id) }}" class="delete-form" data-expense-title="{{ e.title|e }}">
+                    <button type="submit" class="icon-btn" title="Delete {{ e.title }}" aria-label="Delete {{ e.title }}">✕</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">🧾</div>
+          <p class="empty-title">{{ 'No matching expenses' if (selected or search) else 'Nothing here yet' }}</p>
+          <p class="muted">
+            {% if selected or search %}
+              Try clearing your search or category filter.
+            {% else %}
+              Log your first expense using the form above.
+            {% endif %}
+          </p>
+        </div>
+      {% endif %}
+    </section>

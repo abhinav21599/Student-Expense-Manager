@@ -1,0 +1,16 @@
+<aside id="mira" class="mentor card" aria-label="Student coach">
+  <div class="mentor-top"><b>Mira</b><small>Student coach</small><button id="voice" class="link-btn">▶ Listen</button></div>
+  <div id="portrait" aria-hidden="true"><img src="{{ url_for('static', filename='mentors.png') }}" alt=""></div>
+  <div id="conversation" role="log" aria-label="Conversation with Mira"></div>
+  <button id="next-action" class="link-btn"></button>
+  <div class="questions">
+    <button class="chip">Can I afford ₹200?</button><button class="chip">Save more</button>
+    <button class="chip">Next quest</button>
+  </div>
+  <form id="ask"><input aria-label="Ask Mira" placeholder="Ask about your budget…" maxlength="180" required>
+    <button aria-label="Send question">↑</button>
+  </form>
+  <small>Built-in tips · No account needed</small>
+  <a class="xp-link" href="/quests"><span id="badge"></span><span>Quests →</span></a>
+</aside>
+<script type="module" src="{{ url_for('static',filename='mira.js') }}"></script>

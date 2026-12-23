@@ -1,6 +1,6 @@
 <div id="coach" data-day="{{ today }}" data-spent="{{ summary.this_month }}" data-rent="{{ summary.housing_paid }}">
-  <div class="welcome"><h2>Money dashboard</h2><span>{{ month_label }}</span></div>
-  <div class="journey">
+  <div class="welcome"><h2>{{ pages[page] }}</h2><span>{{ month_label }}</span></div>
+  <div class="journey" {% if page != "home" %}hidden{% endif %}>
     <section class="intro">
       <img src="{{ url_for('static', filename='mentors.png') }}" alt="Two student mentors reviewing a phone together">
       <div>
@@ -10,18 +10,8 @@
         <button id="plan-open">Build my budget &nbsp; →</button>
       </div>
     </section>
-    <section class="missions card" aria-live="polite">
-      <div class="level"><span id="medal" aria-hidden="true">★</span>
-        <div><small id="rank">Level 1</small><h2>Monthly quests</h2></div>
-        <b id="xp"></b>
-      </div>
-      <progress id="progress" value="0" max="100" aria-label="Monthly experience points"></progress>
-      <button id="mission-plan">Set your budget <b>+40 XP</b></button>
-      <button id="mission-review">Review today’s spending <b>+20 XP</b></button>
-      <button id="mission-streak">Check in on 3 days <b>+40 XP</b></button>
-    </section>
   </div>
-  <section class="snapshot" aria-label="Monthly budget">
+  <section {% if page not in ["home","quests"] %}hidden{% endif %} class="snapshot" aria-label="Monthly budget">
     {% set delta = (summary.this_month - summary.previous_month)|round(2) %}
     <article><span>Spent this month</span><strong>₹{{ "{:,.2f}".format(summary.this_month) }}</strong>
       <small>{% if delta %}₹{{ "{:,.2f}".format(delta|abs) }} {{ 'more' if delta > 0 else 'less' }} this month{% else %}Same as last month{% endif %}</small></article>
@@ -29,8 +19,21 @@
     <article><span>Daily allowance</span><strong id="daily">—</strong><small id="days"></small></article>
     <article><span>Savings target</span><strong id="reserve">—</strong><small id="savings-note">Choose a goal in your plan</small></article>
   </section>
-  <div class="entry"><h2>Quick actions</h2><button id="hero-split-btn" class="btn-secondary">Split a bill</button><button id="hero-add-btn" class="btn">+ Add expense</button></div>
+
 </div>
+    <section class="missions card" {% if page != "quests" %}hidden{% endif %} aria-live="polite">
+      <div class="level"><span id="medal" aria-hidden="true">★</span>
+        <div><small id="rank">Level 1</small><h2>Monthly quests</h2></div>
+        <b id="xp"></b>
+      </div>
+      <progress id="progress" value="0" max="200" aria-label="Monthly experience points"></progress>
+      <button id="mission-plan">Set your budget <b>+40 XP</b></button>
+      <button id="mission-review">Review today’s spending <b>+20 XP</b></button>
+      <button id="mission-streak">Check in on 3 days <b>+40 XP</b></button>
+      {% for key,label in [('goal','Start a savings goal'),('bill','Set up a recurring bill'),('template','Save a quick template'),('split','Calculate your share of a bill'),('insight','Review your weekly spending')] %}
+      <button id="mission-{{key}}">{{label}} <b>+20 XP</b></button>
+      {% endfor %}
+    </section>
 <dialog id="plan" aria-labelledby="plan-title">
   <form id="planner" class="form">
     <button type="button" class="close-plan" aria-label="Close">×</button>

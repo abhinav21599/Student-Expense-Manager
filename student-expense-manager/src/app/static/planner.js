@@ -1,3 +1,4 @@
+import {connectCoach} from "./mentor.js";
 (() => {
   const el = id => document.getElementById(id);
   const {day, spent, rent} = el("coach").dataset;
@@ -13,6 +14,7 @@
   const dialog = el("plan");
   const review = el("review");
   const state = JSON.parse(localStorage.getItem(key) || '{"visits":[]}');
+  state.bonus ??= [];
   const legacy = cents(localStorage.getItem("sem-monthly-budget"));
   if (!state.plan && legacy > 0) {
     state.plan = {funds: legacy, rent: 0, savings: 0};
@@ -52,10 +54,16 @@
     previewExpense();
     const plan = state.plan;
     const count = state.visits.length;
-    const points = (plan ? 40 : 0) + (count ? 20 : 0) + (count >= 3 ? 40 : 0);
-    el("xp").textContent = points + " / 100 XP";
-    el("rank").textContent = points === 100 ? "Level 3 · Expert" : points >= 40 ? "Level 2 · Planner" : "Level 1 · Rookie";
+    const points = 20 * state.bonus.length + (plan ? 40 : 0) + (count ? 20 : 0) + (count >= 3 ? 40 : 0);
+    el("xp").textContent = points + " / 200 XP";
+    el("rank").textContent = points === 200 ? "Level 4 · Expert" : points >= 100 ? "Level 3 · Strategist" : points >= 40 ? "Level 2 · Planner" : "Level 1 · Rookie";
     el("progress").value = points;
+    el("badge").textContent = points + " XP";
+    for (const name of state.bonus) el("mission-" + name).classList.add("complete");
+    if (el("weekly-review") && state.bonus.includes("insight")) {
+      el("weekly-review").textContent = "Week reviewed ✓";
+      el("weekly-review").disabled = true;
+    }
     ["plan", "review", "streak"].forEach((name, i) => {
       el("mission-" + name).classList.toggle("complete", Boolean([plan, count, count >= 3][i]));
     });
@@ -114,6 +122,7 @@
     state.plan = plan;
     localStorage.setItem(key, JSON.stringify(state));
     dialog.close();
+    document.dispatchEvent(new Event("budget-saved"));
     render();
   };
   el("clear-plan").onclick = () => {
@@ -135,5 +144,6 @@
   el("utilities").addEventListener("click", event => {
     if (event.target.closest("button:not(.accent-dot)")) el("utilities").hidePopover();
   });
+  connectCoach({el, state, calculate, money, cents, days, render, key});
   render();
 })();

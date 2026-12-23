@@ -64,3 +64,27 @@ def test_coach_counts_only_current_month_housing(client):
     page = client.get("/?category=Food").text
     assert 'data-rent="1200.0"' in page
     assert 'data-spent="1400.0"' in page
+
+
+@pytest.mark.parametrize(("path", "marker"), [
+    ("/", 'id="template-bar"'),
+    ("/analytics", 'id="weekly-review"'),
+    ("/goals", 'id="goals-grid"'),
+    ("/expenses", 'id="filter-form"'),
+    ("/quests", 'id="mission-split"'),
+])
+def test_student_pages(client, path, marker):
+    response = client.get(path)
+    assert response.status_code == 200
+    assert marker in response.text
+    assert 'aria-current="page"' in response.text
+    assert 'id="ask"' in response.text
+    assert ('id="filter-form"' in response.text) == (path == "/expenses")
+
+
+def test_add_returns_to_expenses_page(client):
+    response = client.post("/add", data=dict(title="Coffee", category="Food",
+                                            amount="40", return_page="expenses"))
+    assert response.location == "/expenses"
+    assert "Coffee" in client.get(response.location).text
+    assert "Coffee" not in client.get("/goals").text
